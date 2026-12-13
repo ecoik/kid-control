@@ -46,7 +46,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "0.0.0.0"
-VERSION = "2.12.6"
+VERSION = "2.12.7"
 PORT = int(os.environ.get("PANEL_PORT", "8898"))
 NETGUARD = os.environ.get("NETGUARD_URL", "http://127.0.0.1:8089")
 ADGUARD = os.environ.get("ADGUARD_URL", "http://192.168.200.11:80")
@@ -1150,9 +1150,11 @@ padding:2px;background:var(--card)}
 background:transparent;color:var(--muted);font-family:inherit;cursor:pointer;white-space:nowrap}
 .theme-seg button.active{background:var(--accent);color:var(--accent-ink);font-weight:700}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100dvh;
+display:flex;flex-direction:column;
 font:16px/1.5 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.wrap{max-width:1120px;width:100%;margin:0 auto;padding:18px 16px 24px;
+flex:1;display:flex;flex-direction:column}
 header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
 flex-wrap:wrap;margin:2px 2px 16px}
 header.top>.hd-main{flex:1 1 auto;min-width:0}
@@ -1346,7 +1348,8 @@ justify-content:space-between;gap:8px;flex-wrap:wrap}
 .note{border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;line-height:1.7;margin-top:12px}
 .note.warn{background:var(--amber-bg);color:var(--amber-ink)}
 .btn-inline{margin-top:10px}
-footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.foot-spacer{flex:1;min-height:28px}
+footer{border-top:1px solid var(--line);padding-top:14px}
 .foot-ver{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
 [id^="dev-"],[id^="settings-"]{scroll-margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1782,6 +1785,7 @@ document.documentElement.dataset.theme=(m==='auto'?sys:m);})();</script>
 </section>
 </div>
 
+<div class="foot-spacer"></div>
 <footer>
 """ + foot_html + """
 </footer>
