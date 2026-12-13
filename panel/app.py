@@ -46,7 +46,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "0.0.0.0"
-VERSION = "2.12.5"
+VERSION = "2.12.6"
 PORT = int(os.environ.get("PANEL_PORT", "8898"))
 NETGUARD = os.environ.get("NETGUARD_URL", "http://127.0.0.1:8089")
 ADGUARD = os.environ.get("ADGUARD_URL", "http://192.168.200.11:80")
@@ -1346,8 +1346,8 @@ justify-content:space-between;gap:8px;flex-wrap:wrap}
 .note{border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;line-height:1.7;margin-top:12px}
 .note.warn{background:var(--amber-bg);color:var(--amber-ink)}
 .btn-inline{margin-top:10px}
-footer{margin-top:16px}
-.foot-ver{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.foot-ver{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
 [id^="dev-"],[id^="settings-"]{scroll-margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 """
