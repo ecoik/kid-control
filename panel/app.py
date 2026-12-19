@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""上网管控 - 家长中文面板（200.5，标准库 only，无外部依赖）
-底层：AdGuard Home（CT106 192.168.200.11）做域名屏蔽；
+"""上网管控 - 家长中文面板（标准库 only，无外部依赖）
+底层：AdGuard Home 做域名屏蔽；
 计时：adguard-time-limits（本机 127.0.0.1:8089）做按分钟断网。
 本面板只做聚合操作，业务状态在 netguard（每设备一个档案）与 AdGuard。
 v2.4：按设备限时（每台设备自己的每日上限，netguard 档案“小孩-<设备名>”），
@@ -46,10 +46,10 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "0.0.0.0"
-VERSION = "2.12.7"
+VERSION = "2.12.8"
 PORT = int(os.environ.get("PANEL_PORT", "8898"))
 NETGUARD = os.environ.get("NETGUARD_URL", "http://127.0.0.1:8089")
-ADGUARD = os.environ.get("ADGUARD_URL", "http://192.168.200.11:80")
+ADGUARD = os.environ.get("ADGUARD_URL", "http://192.168.1.10:80")
 # 客户端 / 计时档案名 = 设备名；不再默认加“小孩-”前缀（任何设备都能管）。
 # 老部署想保持原样可设 KID_PROFILE=小孩；LEGACY_PREFIX 只用于把旧名字迁过来。
 _PREFIX_ENV = (os.environ.get("KID_PROFILE") or "").strip()
@@ -197,24 +197,14 @@ def fmt_event(e):
     bits = [b for b in (when, prof, kind, det) if b]
     return esc(" · ".join(bits)) if bits else esc("（空事件）")
 # 局域网里已知的基础设施 IP，出现在发现列表时标注出来，免得家长误选
-KNOWN_INFRA = {
-    "192.168.200.1": "中兴路由",
-    "192.168.200.2": "网关 VM105",
-    "192.168.200.3": "200.3 服务器",
-    "192.168.200.5": "200.5 本机",
-    "192.168.200.7": "PVE 200.7",
-    "192.168.200.10": "Home Assistant",
-    "192.168.200.11": "AdGuard",
-    "192.168.200.14": "Hermes",
-    "192.168.200.6": "plMail",
-}
+KNOWN_INFRA = {}  # 用 KID_KNOWN_INFRA 环境变量填自己家的基础设施 IP
 try:
     _extra_infra = json.loads(os.environ.get("KID_KNOWN_INFRA", "{}") or "{}")
     if isinstance(_extra_infra, dict):
         KNOWN_INFRA.update({str(k): str(v) for k, v in _extra_infra.items()})
 except Exception:
     pass
-LAN_PREFIX = os.environ.get("LAN_PREFIX", "192.168.200.")
+LAN_PREFIX = os.environ.get("LAN_PREFIX", "")
 
 WEEK_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 WEEK_NAMES = {"mon": "周一", "tue": "周二", "wed": "周三", "thu": "周四",
@@ -1381,7 +1371,7 @@ def render(msg=None, ok=True, open_idx=None, tab="video"):
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 "<title>上网管控</title><style>" + CSS + "</style></head><body><div class=\"wrap\">"
                 "<h1>上网管控</h1><div class='msg err'>读取状态失败：%s</div>"
-                "<p class='small'>请检查 AdGuard（192.168.200.11）与计时服务是否在运行。</p>"
+                "<p class='small'>请检查 AdGuard 与计时服务是否在运行。</p>"
                 "<div class='foot-ver'>上网管控 v%s</div>"
                 "</div></body></html>" % (esc(e), VERSION))
     tk = today_key()
@@ -1770,7 +1760,7 @@ document.documentElement.dataset.theme=(m==='auto'?sys:m);})();</script>
 <h2>添加设备</h2>
 <form class="dev-add" method="post" action="/add_device">
 <input name="name" placeholder="名字，如：平板" required aria-label="设备名字">
-<input list="ip_list" id="ip_input" name="ip" placeholder="选 IP 或手输，如 192.168.200.60" required aria-label="设备 IP">
+<input list="ip_list" id="ip_input" name="ip" placeholder="选 IP 或手输，如 192.168.1.60" required aria-label="设备 IP">
 <datalist id="ip_list">""" + opt_html + """</datalist>
 <input type="number" name="daily_limit" value="60" min="0" max="1440" aria-label="每日上限分钟" placeholder="上限">
 <button class="btn primary" type="submit">添加</button></form>

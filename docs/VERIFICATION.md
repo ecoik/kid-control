@@ -1,10 +1,10 @@
-# 部署验证记录（2026-12-09，作者家里实测）
+# 部署验证记录（2026-12-09，示例部署实测）
 
-> 以下 IP、域名结果均为作者家里的**示例**（局域网 `192.168.200.0/24`，AdGuard `192.168.200.11`，面板装在 `192.168.200.5`），按自己家里的改。密码、令牌不在任何记录里，只存服务器上的 `/etc/netguard/netguard.env`（600）。
+> 以下 IP 均为**示例**（局域网 `192.168.1.0/24`，AdGuard `192.168.1.11`，面板装在 `192.168.1.5`），按自己家里的改。密码、令牌不在任何记录里，只存服务器上的 `/etc/netguard/netguard.env`（600）。
 
 ## 1. AdGuard 小孩客户端
 
-- persistent client `小孩`，ids = 两台设备 IP（示例：`192.168.200.201`、`192.168.200.52`，同一台华为笔记本的有线 + Wi-Fi），tag `user_child`。
+- persistent client `小孩`，ids = 两台设备 IP（示例：`192.168.1.201`、`192.168.1.52`，同一台笔记本的有线 + Wi-Fi），tag `user_child`。
 - `filtering_enabled` / `parental_enabled` / `safebrowsing_enabled` 全开，SafeSearch 全开。
 - blocked services 25 个（事先对照 AdGuard 官方 `services.json` 逐个核对过都存在）：短视频 7 个（tiktok、bilibili、youtube、twitch、xiaohongshu、vimeo、dailymotion），游戏 18 个（minecraft、roblox、steam、epic_games、origin、battle_net、playstation、xboxlive、nintendo、activision_blizzard、electronic_arts、riot_games、leagueoflegends、valorant、ubisoft、rockstar_games、gog、discord）。
 - 自定义规则 5 条（只对小孩的 IP 生效）：`||kuaishou.com^`、`||kwai.com^`、`||douyu.com^`、`||huya.com^`、`||4399.com^`。快手没有对应的 AdGuard 服务，只能走自定义规则。
@@ -23,7 +23,7 @@
 
 ## 3. 计时（netguard，:8089）
 
-- 上游 clone 自 `kriskomp/adguard-time-limits`，端口从默认 8088 改到 8089（作者家里 8088 已被占用）。
+- 上游 clone 自 `kriskomp/adguard-time-limits`，端口从默认 8088 改到 8089（示例部署里 8088 已被占用）。
 - `/healthz` 200；`/diagnostics` 的 `in_sync: true`。
 - grant / subtract / pause / resume 实测：给 6 分钟再扣 6 分钟，剩余分毫不差地回来；pause 后 blocked、剩余不变；resume 后 allowed、剩余不变（上游 `/block` 会清零剩余，`/unblock` 会写成 100 万分钟，见补丁说明）。
 
@@ -35,13 +35,13 @@
 
 ## 5. 面板（:8898）
 
-- `GET /` 200；加设备（加测 192.168.200.99 再删）时 netguard ips、AdGuard client ids、user_rules `$client` 列表三处同步；改每日上限 90→60；给时间 +15/−15；分组开关关游戏组时 blocked 25→7、自定义规则只剩快手 2 条，再开全回。
+- `GET /` 200；加设备（加测 192.168.1.99 再删）时 netguard ips、AdGuard client ids、user_rules `$client` 列表三处同步；改每日上限 90→60；给时间 +15/−15；分组开关关游戏组时 blocked 25→7、自定义规则只剩快手 2 条，再开全回。
 - 每日上限、单 App 开关（Steam 关再开，blocked 25→24→25）、自定义给时间往返均用 curl 走真实接口测过，不是静态页。
 - 面板无登录（与上游一致），仅限局域网。
 
 ## 6. 已知问题 / 未堵口子
 
 - 路由器 DHCP 如还下发备用 DNS（如运营商 DNS），设备可能绕过 AdGuard，须只下发 AdGuard 一个 DNS 才彻底。
-- 上游只官方测过 AdGuard v0.107.x，作者在 v1.0.2 上实测 API 全通。
+- 上游只官方测过 AdGuard v0.107.x，在 v1.0.2 上实测 API 全通。
 - DNS 层是软管控：拦不住硬编码 IP、DoH/VPN、流量卡、已建立的连接。
 - 长时间看视频、5 分钟以上没产生新 DNS 查询时不扣时间；真实 21:30 边界、设备真正在用时扣不扣时间，待设备开机后复核。
