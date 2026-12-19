@@ -17,6 +17,8 @@
 2026 年 12 月起在家里真用，当前 v2.12.8。部署实测记录见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 More from Ecoik: [ecoik.com](https://ecoik.com) · [到手计算器与工具拆解](https://tools.ecoik.com)
 
+![家长面板：按设备剩余分钟、给时间和断网按钮](docs/screenshot.png)
+
 ## 怎么跑
 
 三层都在局域网里，不依赖任何云服务：
