@@ -15,7 +15,7 @@ Runs on a Linux box on your home LAN. AdGuard Home blocks domains, netguard coun
 ---
 
 Running at home since December 2026, currently v2.12.8. Deployment test record: [docs/VERIFICATION.md](docs/VERIFICATION.md).
-More from Ecoik: [ecoik.com](https://ecoik.com) · [payout calculators & teardowns](https://tools.ecoik.com)
+More from Ecoik: [ecoik.com](https://ecoik.com) · [payout calculators & teardowns](https://ecoik.com/archive)
 
 ![Parent panel: per-device remaining minutes, grant and cut buttons](docs/screenshot.png)
 
